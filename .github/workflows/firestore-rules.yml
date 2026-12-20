@@ -70,8 +70,7 @@ jobs:
           key: 'firebase-emulators-${{ runner.os }}-firestore-v1'
 
       - name: Install project dependencies
-        run: npm install
-
+        run: npm install --legacy-peer-deps
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
