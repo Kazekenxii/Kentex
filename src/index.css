@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --ktx-canvas: #F4F7FB;
+    --ktx-surface: #FFFFFF;
+    --ktx-surface-alt: #EAF0F8;
+    --ktx-border: #DCE4F0;
+    --ktx-text: #0A1628;
+    --ktx-muted: #526581;
+    --ktx-accent: #2563EB;
+    --ktx-accent-hover: #1D4ED8;
+  }
+
+  .dark {
+    --ktx-canvas: #060D1A;
+    --ktx-surface: #0B1528;
+    --ktx-surface-alt: #111F38;
+    --ktx-border: rgba(148, 163, 184, 0.14);
+    --ktx-text: #F8FAFC;
+    --ktx-muted: #94A3B8;
+    --ktx-accent: #2F7CF6;
+    --ktx-accent-hover: #4B8FFF;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--ktx-canvas);
+    color: var(--ktx-text);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes ktx-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ktx-animate-in {
+  animation: ktx-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ktx-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.ktx-story-progress {
+  transform-origin: left center;
+  animation: ktx-progress 6s linear forwards;
+}
+
+/* Ensure crisp touch targets and safe area handling */
+.ktx-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.ktx-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

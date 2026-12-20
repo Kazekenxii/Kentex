@@ -1,0 +1,87 @@
+name: Firestore Security Rules Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'firestore.rules'
+      - 'firebase.json'
+      - 'firebase-blueprint.json'
+      - 'tests/**'
+      - 'src/lib/crypto.ts'
+      - 'src/lib/services.ts'
+      - 'package.json'
+      - '.github/workflows/firestore-rules.yml'
+  pull_request:
+    branches:
+      - main
+      - master
+    paths:
+      - 'firestore.rules'
+      - 'firebase.json'
+      - 'firebase-blueprint.json'
+      - 'tests/**'
+      - 'src/lib/crypto.ts'
+      - 'src/lib/services.ts'
+      - 'package.json'
+      - '.github/workflows/firestore-rules.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'firestore-rules-${{ github.ref }}'
+  cancel-in-progress: true
+
+jobs:
+  emulator-tests:
+    name: Firestore Emulator Security Suite (Java 21)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Verify Java and Node versions
+        run: |
+          java -version
+          node -v
+          npm -v
+
+      - name: Cache Firebase Emulator binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: 'firebase-emulators-${{ runner.os }}-firestore-v1'
+
+      - name: Install project dependencies
+        run: npm install
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Run TypeScript checks
+        run: npm run lint
+
+      - name: Run static security audit suite
+        run: npm run test:security
+
+      - name: Start Firestore Emulator and run 15 security rules tests
+        env:
+          GCLOUD_PROJECT: kentex-emulator-test
+        run: npm run test:rules

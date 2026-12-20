@@ -1,0 +1,6 @@
+{
+  "name": "KenTex",
+  "description": "Private Communication. Seamless Connection. End-to-end encrypted messaging, unique permanent KenTex IDs, voice and video calls, groups, stories, and granular privacy controls.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

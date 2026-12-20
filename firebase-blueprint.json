@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Public User Profile",
+      "description": "Publicly resolvable profile for a KenTex user without sensitive PII (no email or phone).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kentexId": { "type": "string", "maxLength": 16, "pattern": "^KTX-[A-Z0-9]{8}$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 32, "pattern": "^[a-z0-9_]*$" },
+        "bio": { "type": "string", "maxLength": 280 },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline", "hidden"] },
+        "isVerified": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "safetyNumber": { "type": "string", "maxLength": 128 },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "kentexId", "displayName", "username", "bio", "photoUrl", "onlineStatus", "isVerified", "suspended", "safetyNumber", "createdAt", "updatedAt"]
+    },
+    "PrivateAccount": {
+      "title": "Private User Account Data",
+      "description": "Owner-only PII and account settings (email, phone, 2FA, theme, language).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "twoFactorEnabled": { "type": "boolean" },
+        "notificationPreviewHidden": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "language": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "twoFactorEnabled", "notificationPreviewHidden", "notificationsEnabled", "theme", "language", "createdAt", "updatedAt"]
+    },
+    "KenTexIdEntry": {
+      "title": "Permanent KenTex ID Mapping",
+      "description": "Immutable registry guaranteeing unique permanent KTX-XXXXXXXX IDs.",
+      "type": "object",
+      "properties": {
+        "kentexId": { "type": "string", "maxLength": 16, "pattern": "^KTX-[A-Z0-9]{8}$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kentexId", "uid", "createdAt"]
+    },
+    "UsernameEntry": {
+      "title": "Unique Username Mapping",
+      "description": "Registry mapping lowercase unique usernames to user UIDs.",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-z0-9_]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "uid", "createdAt"]
+    },
+    "PrivacySettings": {
+      "title": "Privacy Settings",
+      "description": "Granular visibility and interaction controls for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "profilePhoto": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "phoneNumber": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "lastSeen": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "onlineStatus": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "whoCanContact": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "whoCanAddGroups": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "whoCanCall": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "whoCanViewStories": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "readReceipts": { "type": "boolean" },
+        "typingIndicators": { "type": "boolean" },
+        "disappearingDefault": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "profilePhoto", "phoneNumber", "lastSeen", "onlineStatus", "whoCanContact", "whoCanAddGroups", "whoCanCall", "whoCanViewStories", "readReceipts", "typingIndicators", "disappearingDefault", "updatedAt"]
+    },
+    "DeviceSession": {
+      "title": "Registered Device Session",
+      "description": "Authenticated device record with public key fingerprint.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "deviceName": { "type": "string", "maxLength": 120 },
+        "deviceType": { "type": "string", "enum": ["web", "mobile", "desktop"] },
+        "publicKeyFingerprint": { "type": "string", "maxLength": 128 },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "uid", "deviceName", "deviceType", "publicKeyFingerprint", "revoked", "createdAt", "updatedAt"]
+    },
+    "EncryptionKeyBundle": {
+      "title": "Public Encryption Key Bundle",
+      "description": "Public ECDH P-256 and ECDSA P-256 keys (never private keys) for E2EE session establishment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "kentexId": { "type": "string", "maxLength": 16, "pattern": "^KTX-[A-Z0-9]{8}$" },
+        "ecdhPublicJwk": { "type": "object" },
+        "signingPublicJwk": { "type": "object" },
+        "fingerprint": { "type": "string", "maxLength": 128 },
+        "keyVersion": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "kentexId", "ecdhPublicJwk", "signingPublicJwk", "fingerprint", "keyVersion", "updatedAt"]
+    },
+    "ContactEntry": {
+      "title": "Saved Contact",
+      "description": "A user's saved contact entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "contactUid": { "type": "string", "maxLength": 128 },
+        "kentexId": { "type": "string", "maxLength": 16 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 32 },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "nickname": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "contactUid", "kentexId", "displayName", "username", "photoUrl", "nickname", "createdAt"]
+    },
+    "ContactRequest": {
+      "title": "Contact Request",
+      "description": "Pending, accepted, or declined contact request between two users.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "maxLength": 128 },
+        "fromUid": { "type": "string", "maxLength": 128 },
+        "toUid": { "type": "string", "maxLength": 128 },
+        "fromKentexId": { "type": "string", "maxLength": 16 },
+        "toKentexId": { "type": "string", "maxLength": 16 },
+        "fromDisplayName": { "type": "string", "maxLength": 80 },
+        "toDisplayName": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "fromUid", "toUid", "fromKentexId", "toKentexId", "fromDisplayName", "toDisplayName", "status", "note", "createdAt", "updatedAt"]
+    },
+    "BlockedUser": {
+      "title": "Blocked User Entry",
+      "description": "Blocked or restricted user list entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "blockedUid": { "type": "string", "maxLength": 128 },
+        "blockedKentexId": { "type": "string", "maxLength": 16 },
+        "blockedDisplayName": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["blocked", "restricted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "blockedUid", "blockedKentexId", "blockedDisplayName", "mode", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct 1:1 or Group conversation metadata.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "participantUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "isEncrypted": { "type": "boolean" },
+        "currentKeyEpoch": { "type": "integer" },
+        "disappearingSeconds": { "type": "integer" },
+        "pinnedMessageId": { "type": "string", "maxLength": 128 },
+        "lastMessageCiphertext": { "type": "string", "maxLength": 1200 },
+        "lastMessageIv": { "type": "string", "maxLength": 128 },
+        "lastMessagePreview": { "type": "string", "maxLength": 160 },
+        "lastMessageSenderUid": { "type": "string", "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "type", "title", "description", "photoUrl", "createdBy", "participantUids", "adminUids", "isEncrypted", "disappearingSeconds", "pinnedMessageId", "lastMessageCiphertext", "lastMessageIv", "lastMessagePreview", "lastMessageSenderUid", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Encrypted or group message within a conversation.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderKentexId": { "type": "string", "maxLength": 16 },
+        "senderDisplayName": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["text", "image", "video", "audio", "file", "location", "sticker", "gif", "system"] },
+        "ciphertext": { "type": "string", "maxLength": 16000 },
+        "iv": { "type": "string", "maxLength": 128 },
+        "alg": { "type": "string", "maxLength": 64 },
+        "plaintextBody": { "type": "string", "maxLength": 4000 },
+        "isEncrypted": { "type": "boolean" },
+        "keyEpoch": { "type": "integer" },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "forwardedFrom": { "type": "string", "maxLength": 80 },
+        "mediaUrl": { "type": "string", "maxLength": 650000 },
+        "mediaName": { "type": "string", "maxLength": 200 },
+        "mediaMime": { "type": "string", "maxLength": 100 },
+        "mediaSize": { "type": "integer" },
+        "locationLat": { "type": "number" },
+        "locationLng": { "type": "number" },
+        "locationLabel": { "type": "string", "maxLength": 180 },
+        "reactions": { "type": "object" },
+        "edited": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "expiresAtMs": { "type": "integer" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "conversationId", "senderUid", "senderKentexId", "senderDisplayName", "type", "ciphertext", "iv", "alg", "plaintextBody", "isEncrypted", "replyToId", "forwardedFrom", "mediaName", "mediaMime", "mediaSize", "reactions", "edited", "deleted", "pinned", "expiresAtMs", "readByUids", "createdAt", "updatedAt"]
+    },
+    "MemberPreference": {
+      "title": "Conversation Member State",
+      "description": "Per-user state inside a conversation (pin, archive, mute, unread count).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "unreadCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "pinned", "archived", "muted", "unreadCount", "updatedAt"]
+    },
+    "TypingStatus": {
+      "title": "Typing Indicator",
+      "description": "Transient typing flag per participant in a conversation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "isTyping": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "isTyping", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour expiring status update with privacy controls.",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorKentexId": { "type": "string", "maxLength": 16 },
+        "authorPhoto": { "type": "string", "maxLength": 2000 },
+        "mediaType": { "type": "string", "enum": ["text", "image"] },
+        "mediaUrl": { "type": "string", "maxLength": 650000 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "bgGradient": { "type": "string", "maxLength": 120 },
+        "visibility": { "type": "string", "enum": ["everyone", "contacts", "custom"] },
+        "audienceUids": { "type": "array" },
+        "hiddenFromUids": { "type": "array" },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storyId", "authorUid", "authorName", "authorKentexId", "authorPhoto", "mediaType", "caption", "bgGradient", "visibility", "audienceUids", "hiddenFromUids", "expiresAtMs", "createdAt"]
+    },
+    "StoryView": {
+      "title": "Story View",
+      "description": "View receipt on a story.",
+      "type": "object",
+      "properties": {
+        "viewerUid": { "type": "string", "maxLength": 128 },
+        "viewerName": { "type": "string", "maxLength": 80 },
+        "viewerKentexId": { "type": "string", "maxLength": 16 },
+        "reaction": { "type": "string", "maxLength": 16 },
+        "viewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewerUid", "viewerName", "viewerKentexId", "reaction", "viewedAt"]
+    },
+    "CallRecord": {
+      "title": "Call Signaling & History Record",
+      "description": "WebRTC SDP signaling state and call history.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "maxLength": 128 },
+        "callerUid": { "type": "string", "maxLength": 128 },
+        "calleeUid": { "type": "string", "maxLength": 128 },
+        "participantUids": { "type": "array" },
+        "callerName": { "type": "string", "maxLength": 80 },
+        "calleeName": { "type": "string", "maxLength": 80 },
+        "callerKentexId": { "type": "string", "maxLength": 16 },
+        "calleeKentexId": { "type": "string", "maxLength": 16 },
+        "type": { "type": "string", "enum": ["voice", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended", "declined", "missed"] },
+        "offerSdp": { "type": "string", "maxLength": 24000 },
+        "answerSdp": { "type": "string", "maxLength": 24000 },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "callerUid", "calleeUid", "participantUids", "callerName", "calleeName", "callerKentexId", "calleeKentexId", "type", "status", "offerSdp", "answerSdp", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "WebRTC ICE Candidate",
+      "description": "Trickle ICE candidate for peer connection negotiation.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "candidateJson": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "candidateJson", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "Notification",
+      "description": "Privacy-safe notification item for a user.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "maxLength": 128 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["message", "call", "missed_call", "group_invite", "story", "contact_request", "security"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 200 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientUid", "actorUid", "type", "title", "summary", "targetId", "read", "createdAt"]
+    },
+    "ReportItem": {
+      "title": "Moderation Report",
+      "description": "Privacy-preserving abuse report (never contains decrypted E2EE message bodies).",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 128 },
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["user", "group", "story"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "MessageReaction": {
+      "title": "Per-User Message Reaction",
+      "description": "Single user-owned reaction stored under a message so users cannot tamper with other users' reactions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "emoji", "updatedAt"]
+    },
+    "GroupSenderKeyEnvelope": {
+      "title": "Group Sender Key Envelope",
+      "description": "Random symmetric AES-256-GCM group epoch key wrapped per authorized member using ECDH P-256 + HKDF-SHA256.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string", "maxLength": 140 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "epoch": { "type": "integer" },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "wrappedKeyCiphertext": { "type": "string", "maxLength": 1000 },
+        "wrappedKeyIv": { "type": "string", "maxLength": 128 },
+        "alg": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docId", "conversationId", "epoch", "recipientUid", "senderUid", "wrappedKeyCiphertext", "wrappedKeyIv", "alg", "createdAt"]
+    },
+    "FcmToken": {
+      "title": "FCM Push Token",
+      "description": "Owner-only Firebase Cloud Messaging web push registration token.",
+      "type": "object",
+      "properties": {
+        "tokenId": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "token": { "type": "string", "maxLength": 4096 },
+        "platform": { "type": "string", "enum": ["web"] },
+        "previewHidden": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tokenId", "uid", "token", "platform", "previewHidden", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": { "schema": { "$ref": "#/entities/Profile" }, "description": "Public user profiles (zero PII)." },
+    "/users_private/{uid}": { "schema": { "$ref": "#/entities/PrivateAccount" }, "description": "Private PII and account settings." },
+    "/user_ids/{kentexId}": { "schema": { "$ref": "#/entities/KenTexIdEntry" }, "description": "Permanent unique KenTex ID index." },
+    "/usernames/{username}": { "schema": { "$ref": "#/entities/UsernameEntry" }, "description": "Unique lowercase username index." },
+    "/privacy_settings/{uid}": { "schema": { "$ref": "#/entities/PrivacySettings" }, "description": "Per-user privacy dashboard controls." },
+    "/devices/{deviceId}": { "schema": { "$ref": "#/entities/DeviceSession" }, "description": "Authenticated device records." },
+    "/encryption_key_bundles/{uid}": { "schema": { "$ref": "#/entities/EncryptionKeyBundle" }, "description": "Public ECDH/ECDSA key bundles." },
+    "/contacts/{ownerUid}/list/{contactUid}": { "schema": { "$ref": "#/entities/ContactEntry" }, "description": "Saved contacts subcollection." },
+    "/contact_requests/{requestId}": { "schema": { "$ref": "#/entities/ContactRequest" }, "description": "Incoming and outgoing contact requests." },
+    "/blocked_users/{ownerUid}/list/{blockedUid}": { "schema": { "$ref": "#/entities/BlockedUser" }, "description": "Blocked and restricted users." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "1:1 and group conversations." },
+    "/conversations/{conversationId}/sender_keys/{docId}": { "schema": { "$ref": "#/entities/GroupSenderKeyEnvelope" }, "description": "Wrapped per-member group encryption epoch keys." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Messages within a conversation." },
+    "/conversations/{conversationId}/messages/{messageId}/reactions/{uid}": { "schema": { "$ref": "#/entities/MessageReaction" }, "description": "Per-user message reactions." },
+    "/conversations/{conversationId}/members/{uid}": { "schema": { "$ref": "#/entities/MemberPreference" }, "description": "Per-user pin/archive/mute state." },
+    "/conversations/{conversationId}/typing/{uid}": { "schema": { "$ref": "#/entities/TypingStatus" }, "description": "Transient typing indicator." },
+    "/stories/{storyId}": { "schema": { "$ref": "#/entities/Story" }, "description": "24-hour expiring stories." },
+    "/stories/{storyId}/views/{viewerUid}": { "schema": { "$ref": "#/entities/StoryView" }, "description": "Story view receipts and reactions." },
+    "/calls/{callId}": { "schema": { "$ref": "#/entities/CallRecord" }, "description": "WebRTC signaling and call history." },
+    "/calls/{callId}/candidates/{candidateId}": { "schema": { "$ref": "#/entities/IceCandidate" }, "description": "WebRTC ICE candidates." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Privacy-safe user notifications." },
+    "/fcm_tokens/{uid}/tokens/{tokenId}": { "schema": { "$ref": "#/entities/FcmToken" }, "description": "Owner-only FCM push tokens." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ReportItem" }, "description": "Moderation reports queue." }
+  }
+}
